@@ -1,0 +1,146 @@
+import tkinter as tk
+from tkinter import ttk, messagebox
+
+
+# ==============================
+# CLASSES DE FUNCIONÁRIOS
+# ------------------------------
+
+class Funcionario:
+    def __init__(self, nome, matricula, salario_base=0):
+        self.nome = nome
+        self.matricula = matricula
+        self.salario_base = salario_base
+
+    def calcular_salario(self):
+        return self.salario_base
+
+    def __str__(self):
+        return f"{self.nome} (Matrícula: {self.matricula})"
+
+
+class Administrativo(Funcionario):
+    def __init__(self, nome, matricula, salario_base, adicional_noturno=0):
+        super().__init__(nome, matricula, salario_base)
+        self.adicional_noturno = adicional_noturno
+
+    def calcular_salario(self):
+        return self.salario_base + self.adicional_noturno
+
+
+class Professor(Funcionario):
+    def __init__(self, nome, matricula, horas_aula, valor_hora):
+        super().__init__(nome, matricula)
+        self.horas_aula = horas_aula
+        self.valor_hora = valor_hora
+
+    def calcular_salario(self):
+        return self.horas_aula * self.valor_hora
+
+
+class Tecnico(Funcionario):
+    def __init__(self, nome, matricula, salario_base, bonus=0):
+        super().__init__(nome, matricula, salario_base)
+        self.bonus = bonus
+
+    def calcular_salario(self):
+        return self.salario_base + self.bonus
+
+
+# ==============================
+# INTERFACE GRÁFICA (TKINTER)
+# ------------------------------
+
+class SistemaFuncionarios:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Sistema de Funcionários")
+        self.funcionarios = []
+
+        # Seleção do tipo de funcionário
+        tk.Label(root, text="Tipo de Funcionário:").grid(row=0, column=0, padx=5, pady=5)
+        self.tipo = ttk.Combobox(root, values=["Administrativo", "Professor", "Técnico"])
+        self.tipo.grid(row=0, column=1, padx=5, pady=5)
+        self.tipo.current(0)
+
+        # Nome
+        tk.Label(root, text="Nome:").grid(row=1, column=0, padx=5, pady=5)
+        self.nome_entry = tk.Entry(root)
+        self.nome_entry.grid(row=1, column=1, padx=5, pady=5)
+
+        # Matrícula
+        tk.Label(root, text="Matrícula:").grid(row=2, column=0, padx=5, pady=5)
+        self.matricula_entry = tk.Entry(root)
+        self.matricula_entry.grid(row=2, column=1, padx=5, pady=5)
+
+        # Atributos adicionais
+        tk.Label(root, text="Salário Base:").grid(row=3, column=0, padx=5, pady=5)
+        self.salario_entry = tk.Entry(root)
+        self.salario_entry.grid(row=3, column=1, padx=5, pady=5)
+
+        tk.Label(root, text="Extra (Adicional/Bonus/Valor Hora):").grid(row=4, column=0, padx=5, pady=5)
+        self.extra_entry = tk.Entry(root)
+        self.extra_entry.grid(row=4, column=1, padx=5, pady=5)
+
+        tk.Label(root, text="Horas Aula (somente professor):").grid(row=5, column=0, padx=5, pady=5)
+        self.horas_entry = tk.Entry(root)
+        self.horas_entry.grid(row=5, column=1, padx=5, pady=5)
+
+        # Botões
+        tk.Button(root, text="Cadastrar", command=self.cadastrar).grid(row=6, column=0, pady=10)
+        tk.Button(root, text="Mostrar Funcionários", command=self.mostrar).grid(row=6, column=1, pady=10)
+
+        # Caixa de saída
+        self.texto_saida = tk.Text(root, width=60, height=12)
+        self.texto_saida.grid(row=7, column=0, columnspan=2, padx=10, pady=10)
+
+    def cadastrar(self):
+        try:
+            tipo = self.tipo.get()
+            nome = self.nome_entry.get()
+            matricula = self.matricula_entry.get()
+
+            if tipo == "Professor":
+                horas = int(self.horas_entry.get())
+                valor_hora = float(self.extra_entry.get())
+                funcionario = Professor(nome, matricula, horas, valor_hora)
+
+            elif tipo == "Administrativo":
+                salario = float(self.salario_entry.get())
+                adicional = float(self.extra_entry.get())
+                funcionario = Administrativo(nome, matricula, salario, adicional)
+
+            elif tipo == "Técnico":
+                salario = float(self.salario_entry.get())
+                bonus = float(self.extra_entry.get())
+                funcionario = Tecnico(nome, matricula, salario, bonus)
+
+            else:
+                messagebox.showerror("Erro", "Tipo inválido!")
+                return
+
+            self.funcionarios.append(funcionario)
+            messagebox.showinfo("Sucesso", f"{tipo} cadastrado com sucesso!")
+        except Exception as e:
+            messagebox.showerror("Erro", f"Erro ao cadastrar: {e}")
+
+    def mostrar(self):
+        self.texto_saida.delete("1.0", tk.END)
+        if not self.funcionarios:
+            self.texto_saida.insert(tk.END, "Nenhum funcionário cadastrado.\n")
+        else:
+            for f in self.funcionarios:
+                self.texto_saida.insert(
+                    tk.END,
+                    f"{f} → Salário: R$ {f.calcular_salario():.2f}\n"
+                )
+
+
+# ==============================
+# EXECUTAR O PROGRAMA
+# ------------------------------
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = SistemaFuncionarios(root)
+    root.mainloop()
